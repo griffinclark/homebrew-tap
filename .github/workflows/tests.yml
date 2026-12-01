@@ -12,9 +12,6 @@ jobs:
     strategy:
       matrix:
         include:
-          - name: macos-intel
-            os: macos-15-intel
-            arch: x86_64
           - name: macos-arm
             os: macos-26
             arch: arm64
@@ -52,37 +49,11 @@ jobs:
 
       - run: brew test-bot --only-tap-syntax
 
-      - name: Detect Intel formulae
-        id: intel-formulae
-        if: github.event_name == 'pull_request' && matrix.name == 'macos-intel'
-        run: brew test-bot --only-formulae-detect
-
+      # Homebrew no longer publishes Intel macOS bottles (homebrew-core ships
+      # Apple Silicon and Linux only), so the tap bottles those platforms too.
+      # Intel Macs can still install with --build-from-source.
       - run: brew test-bot --only-formulae
-        if: >-
-          github.event_name == 'pull_request' &&
-          (matrix.name != 'macos-intel' ||
-          !contains(steps.intel-formulae.outputs.testing_formulae, 'griffinclark/tap/vbear'))
-
-      - name: Test Intel vbear with source-built Go
-        if: >-
-          github.event_name == 'pull_request' && matrix.name == 'macos-intel' &&
-          contains(steps.intel-formulae.outputs.testing_formulae, 'griffinclark/tap/vbear')
-        run: >-
-          brew test-bot --only-formulae --skip-dependents
-          --testing-formulae=go,${{ steps.intel-formulae.outputs.testing_formulae }}
-
-      - name: Remove prerequisite bottle artifacts
-        if: >-
-          github.event_name == 'pull_request' && matrix.name == 'macos-intel' &&
-          contains(steps.intel-formulae.outputs.testing_formulae, 'griffinclark/tap/vbear')
-        shell: bash
-        run: |
-          rm -f go--*.bottle*.json go--*.bottle*.tar.gz
-          shopt -s nullglob
-          vbear_artifacts=(vbear--*.bottle*.json vbear--*.bottle*.tar.gz)
-          all_artifacts=(*.bottle.*)
-          test "${#vbear_artifacts[@]}" -eq 2
-          test "${#all_artifacts[@]}" -eq 2
+        if: github.event_name == 'pull_request'
 
       - name: Upload bottles as artifact
         if: always() && github.event_name == 'pull_request'
