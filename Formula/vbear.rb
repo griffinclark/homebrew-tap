@@ -9,6 +9,12 @@ class Vbear < Formula
   sha256 "b77f4028478421191e768f9e5627a3c9b625b2181329805e82cfc18a72d80857"
   license "MIT"
 
+  bottle do
+    root_url "https://github.com/griffinclark/homebrew-tap/releases/download/vbear-1.3.1"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:  "6345ffcf9768ab001a0d3e29da6c334ac60c79981363c78841829aa2ed819e4f"
+    sha256 cellar: :any,                 x86_64_linux: "12b2dbb06eb1949318b443e7898dcf5d3cd9fb3ae4fef41b34a71cc72c00c926"
+  end
+
   depends_on "go" => :build
 
   def install
