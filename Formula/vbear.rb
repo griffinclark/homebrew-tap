@@ -1,37 +1,36 @@
 # typed: strict
 # frozen_string_literal: true
 
-# Installs the vbear coding-agent configuration CLI.
+# Installs vbear, with its editor built in.
 class Vbear < Formula
-  desc "Build and manage versioned agent environments across repositories"
-  homepage "https://github.com/griffinclark/homebrew-tap"
-  url "https://github.com/griffinclark/homebrew-tap/releases/download/vbear-source-0.2.0/vbear_0.2.0_source.tar.gz"
-  sha256 "d4bbbb2b677a07a57b95d6099dd1af2cc01256d1e5dee700711542b75a36af9d"
+  desc "Manage the rules and skills that guide your coding agents"
+  homepage "https://github.com/griffinclark/vbear"
+  url "https://github.com/griffinclark/vbear/releases/download/v1.2.0/vbear_1.2.0_source.tar.gz"
+  sha256 "4754ae1ee96525046b1501ec3360178e4d3c96f6789d0ec8b3cbfb51daad39dd"
   license "MIT"
-
-  bottle do
-    root_url "https://github.com/griffinclark/homebrew-tap/releases/download/vbear-0.2.0"
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:  "1f9e83584e3a876bbd7cc5a1427fdb6bba7977cbaeb000ce63928feda519eac3"
-    sha256 cellar: :any,                 x86_64_linux: "899388c086ee89a099cc2c581d3255ccf5332d335f741136a4c5965d54ecd294"
-  end
 
   depends_on "go" => :build
 
-  on_linux do
-    depends_on "libsecret"
+  def install
+    system "go", "build", *std_go_args(ldflags: "-X main.version=#{version}"), "./cmd/vbear"
+    prefix.install "web/dist/NOTICE.txt"
   end
 
-  def install
-    ldflags = "-s -w -X main.version=#{version}"
-    system "go", "build", *std_go_args(ldflags: ldflags), "./cmd/vbear"
+  def caveats
+    <<~EOS
+      Run this in one of your projects to get started:
+        vbear init
+    EOS
   end
 
   test do
     assert_match version.to_s, shell_output("#{bin}/vbear version")
 
-    (testpath/"AGENTS.md").write "# Homebrew package test\n"
-    output = shell_output("#{bin}/vbear --json scan")
-    assert_match '"mutated":false', output
-    assert_match '"source_uri":"source://workspace/AGENTS.md"', output
+    ENV["VBEAR_DATA_DIR"] = testpath/"data"
+    system "git", "init", testpath/"project"
+    cd testpath/"project" do
+      assert_match "Created your harness", shell_output("#{bin}/vbear init")
+      assert_match "My harness | 1.0.0", shell_output("#{bin}/vbear harness context .")
+    end
   end
 end
