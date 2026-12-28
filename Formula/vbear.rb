@@ -5,15 +5,9 @@
 class Vbear < Formula
   desc "Manage the rules and skills that guide your coding agents"
   homepage "https://github.com/griffinclark/vbear"
-  url "https://github.com/griffinclark/vbear/releases/download/v1.2.0/vbear_1.2.0_source.tar.gz"
-  sha256 "4754ae1ee96525046b1501ec3360178e4d3c96f6789d0ec8b3cbfb51daad39dd"
+  url "https://github.com/griffinclark/vbear/releases/download/v1.3.0/vbear_1.3.0_source.tar.gz"
+  sha256 "823abe8817a57b07b68d5c876dc30336031d0f854b63e9d2874295fa87b4500b"
   license "MIT"
-
-  bottle do
-    root_url "https://github.com/griffinclark/homebrew-tap/releases/download/vbear-1.2.0"
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:  "f383cf3487e3294d55d84de4bf700c0d6f00d4f3f4a1894c44901d07eb286e8b"
-    sha256 cellar: :any,                 x86_64_linux: "c93d343795aa62cc753ee39becba2153fd3e44746dcdff61f6d87ac049342344"
-  end
 
   depends_on "go" => :build
 
